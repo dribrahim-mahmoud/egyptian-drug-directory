@@ -1034,6 +1034,41 @@
       }));
     }
 
+    // أحدث الأسعار اليومية: تُسحب من ملف المستودع data/drugs.json عند فتح الصفحة
+    const LOCAL_JSON_URL = './data/drugs.json';
+    const LOCAL_JSON_TIMEOUT_MS = 20000;
+
+    function latestPriceAsOf(rows) {
+      let latest = '';
+      for (let i = 0; i < rows.length; i++) {
+        const v = rows[i] && rows[i].price_as_of ? String(rows[i].price_as_of) : '';
+        if (v > latest) latest = v;
+      }
+      return latest;
+    }
+
+    async function loadDailyPrices() {
+      updateStatusBadge('loading', 'جاري تحميل أحدث الأسعار من المستودع...');
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), LOCAL_JSON_TIMEOUT_MS) : null;
+      try {
+        const res = await fetch(LOCAL_JSON_URL, controller ? { signal: controller.signal } : {});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error('Invalid JSON');
+        const asOf = latestPriceAsOf(data);
+        const stamp = asOf ? ` • ${asOf}` : '';
+        loadDataset(data, `قاعدة بيانات محدّثة (${data.length.toLocaleString('en-US')} صنف${stamp})`, 'live');
+        showToast(`تم تحديث الأسعار من المستودع (${data.length.toLocaleString('en-US')} صنف${stamp})`);
+        return true;
+      } catch (err) {
+        console.warn('Daily prices fetch failed:', err);
+        return false;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     // IndexedDB persistence for user's weekly CSV/JSON updates
     const WEEKLY_DB_NAME = 'EgyptianDrugDirectoryDB_v1';
     const WEEKLY_STORE = 'snapshots';
@@ -1634,6 +1669,8 @@
           opt.textContent = `${cls} (${count})`;
           classSelect.appendChild(opt);
         });
+      routeSelect.value = state.routeFilter || '';
+      classSelect.value = state.classFilter || '';
     }
 
     function applyFilters() {
@@ -4718,18 +4755,25 @@
           );
           return;
         }
+        let embeddedShown = false;
         try {
           const embedded = await decodeEmbeddedDrugs();
           if (embedded && embedded.length > 0) {
             loadDataset(
               embedded,
-              `قاعدة بيانات محدّثة (${embedded.length.toLocaleString('en-US')} صنف • ${EMBEDDED_UPDATED_DATE})`,
-              'live'
+              `قاعدة بيانات مدمجة (${embedded.length.toLocaleString('en-US')} صنف • ${EMBEDDED_UPDATED_DATE})`,
+              'loading'
             );
-            return;
+            embeddedShown = true;
           }
         } catch (err) {
           console.warn('Embedded decode fallback:', err);
+        }
+        if (await loadDailyPrices()) return;
+        if (embeddedShown) {
+          updateStatusBadge('fallback', `بيانات مدمجة بتاريخ ${EMBEDDED_UPDATED_DATE} (${state.drugs.length.toLocaleString('en-US')} صنف)`);
+          showToast(`تعذر تحميل ملف الأسعار اليومي؛ الصفحة تعرض البيانات المدمجة بتاريخ ${EMBEDDED_UPDATED_DATE}.`);
+          return;
         }
         loadDataset(FALLBACK_DRUGS, `بيانات مبدئية (${FALLBACK_DRUGS.length} أصناف)`, 'loading');
         fetchFromGithub();
