@@ -210,16 +210,22 @@
             <span id="darkModeLabel" class="hidden sm:inline">الوضع الليلي</span>
           </button>
 
-          <button id="syncGithubBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>تحديث من GitHub</span>
-          </button>
+          <!-- Maintenance controls hidden on the public site: prices now refresh automatically
+               from GitHub every morning at 06:00 Cairo time. Markup and JavaScript stay intact
+               so an admin view can bring them back: remove the `hidden` class from
+               #maintenanceControls (or the two buttons inside it) to show them again. -->
+          <div id="maintenanceControls" class="hidden">
+            <button id="syncGithubBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>تحديث من GitHub</span>
+            </button>
 
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white cursor-pointer transition">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>استيراد CSV/JSON</span>
-            <input id="localFileInput" type="file" accept=".json,.csv" class="hidden" />
-          </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>استيراد CSV/JSON</span>
+              <input id="localFileInput" type="file" accept=".json,.csv" class="hidden" />
+            </label>
+          </div>
         </div>
       </div>
     </div>
