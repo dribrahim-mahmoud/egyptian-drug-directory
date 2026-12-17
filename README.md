@@ -10,6 +10,7 @@
 | `data/egyptian_drug_prices.csv` | قاعدة بيانات الأسعار الرئيسية (27,617 صنف) |
 | `data/drugs.json` | النسخة المضغوطة الجاهزة للموقع (تتجدد تلقائيًا مع كل تحديث) |
 | `scripts/refresh_from_drugeye.py` | سكربت التحديث المطوّر (يسحب التغييرات من عين الدواء ويحدّث الـ CSV ويولّد الـ JSON بأمان) |
+| `scripts/export_competitor_format.py` | تصدير قاعدة الأسعار كاملة إلى إكسل بترتيب 14 عمودًا معروف في السوق (الخلايا غير المعروفة تُترك فارغة) |
 | `.github/workflows/update_prices.yml` | ملف التحديث التلقائي اليومي عبر GitHub Actions |
 
 ## خطوات التشغيل على GitHub (3 دقائق)
@@ -37,6 +38,9 @@ python3 scripts/refresh_from_drugeye.py
 
 # توليد drugs.json فقط من ملف CSV بعد أي تعديل يدوي (بدون إنترنت)
 python3 scripts/refresh_from_drugeye.py data/egyptian_drug_prices.csv --export-only
+
+# تصدير قاعدة الأسعار كاملة بترتيب أعمدة السوق إلى ملف إكسل (14 عمودًا، يحتاج: pip install openpyxl)
+python3 scripts/export_competitor_format.py
 ```
 
 ## الإسناد والتنبيه
