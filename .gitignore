@@ -1,0 +1,3 @@
+# output of scripts/export_competitor_format.py and its cached upstream data
+dist/
+.cache/
